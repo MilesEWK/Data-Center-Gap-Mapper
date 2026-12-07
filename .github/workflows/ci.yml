@@ -30,6 +30,9 @@ jobs:
       - name: Build
         run: npx vite build
 
+      - name: Build no-JavaScript snapshot (served at /static.html)
+        run: node scripts/build-static.mjs dist/static.html
+
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:

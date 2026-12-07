@@ -2,12 +2,13 @@
 // one after another, with links rewritten to jump within the file. Made for reading and for
 // AI tools (e.g. Gemini) that cannot run scripts.
 // Usage: npm run build:static  →  backup/data-center-gap-mapper-static.html
+//        node scripts/build-static.mjs dist/static.html  (CI: published at <site>/static.html)
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { createServer } from 'vite'
 
 const root = resolve(import.meta.dirname, '..')
-const outFile = join(root, 'backup', 'data-center-gap-mapper-static.html')
+const outFile = process.argv[2] ? resolve(process.argv[2]) : join(root, 'backup', 'data-center-gap-mapper-static.html')
 
 const server = await createServer({ root, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' })
 try {
@@ -74,7 +75,7 @@ ${sections.map((s) => `<section class="page" id="${s.id}">\n<p><small>Page: ${s.
 </html>
 `
   if (/<script/i.test(out)) throw new Error('Static output must not contain scripts')
-  mkdirSync(join(root, 'backup'), { recursive: true })
+  mkdirSync(dirname(outFile), { recursive: true })
   writeFileSync(outFile, out)
   console.log(`Wrote ${outFile} (${sections.length} pages, ${(Buffer.byteLength(out) / 1024).toFixed(0)} KB)`)
 } finally {
